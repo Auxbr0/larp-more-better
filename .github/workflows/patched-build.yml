@@ -1,0 +1,20 @@
+name: patched-build
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: larp-more-better/larp-more-better
+          ref: v0.8.1
+          fetch-depth: 0
+      - run: git fetch origin pull/554/head
+      - run: git cherry-pick --no-commit b4e98ff
+      - run: cargo build --release -p larp
+      - uses: actions/upload-artifact@v4
+        with:
+          name: larp-patched
+          path: target/release/larp.exe
